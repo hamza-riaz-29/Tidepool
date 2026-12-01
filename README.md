@@ -6,6 +6,7 @@
 ![Tidepool desktop](docs/screenshot-desktop.jpg)
 
 **Live demo:** tidepool-lime.vercel.app / [GitHub Pages URL here_](https://github.com/hamza-riaz-29/Tidepool)
+**Youtube Video Link:** https://youtu.be/vcKPHMW0_kg?si=ryap3qZoUljhomj0
 **Challenge:** Aenox Solo Sprint #01: Ship Anything in 24 Hours
 
 ---
