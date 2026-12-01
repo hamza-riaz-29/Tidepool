@@ -5,7 +5,7 @@
 
 ![Tidepool desktop](docs/screenshot-desktop.jpg)
 
-**Live demo:** _add your Vercel / GitHub Pages URL here_
+**Live demo:** tidepool-lime.vercel.app / GitHub Pages URL here_
 **Challenge:** Aenox Solo Sprint #01: Ship Anything in 24 Hours
 
 ---
