@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tidepool · Grow an ocean with your focus</title>
+  <meta name="description" content="A focus timer where every finished session hatches a unique, procedurally generated fish. Stay on task and your reef grows.">
+  <meta name="theme-color" content="#04121f">
+  <meta property="og:title" content="Tidepool · Grow an ocean with your focus">
+  <meta property="og:description" content="Focus sessions hatch unique fish. Tab-switching chills your egg. Your reef becomes a living record of your work.">
+  <meta property="og:image" content="docs/screenshot-desktop.jpg">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="tank" role="img" aria-label="Your aquarium. Tap the water to feed your fish, tap a fish to meet it."></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.6 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.3 1.2-3.9 2.3-5 .2 1.6 1 2.7 2.2 2.9-.4-3.2.1-5.8 1-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.2-5 9.5-6.2 13.6-2.6L21 6v12l-4.9-3.4C12 18.2 5.7 17 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="wave" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17a3 3 0 0 1 3-3h9.5M9 8.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><circle cx="8" cy="9" r="2" fill="currentColor"/><circle cx="15" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="14" r="2.2" fill="currentColor"/><circle cx="17" cy="16" r="1.4" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Tidepool home">
+      <img src="assets/icon.svg" alt="" width="34" height="34">
+      <span>Tidepool</span>
+    </a>
+    <div class="chips" aria-label="Today at a glance">
+      <span class="chip" title="Current streak"><svg><use href="#i-flame"/></svg><b id="chipStreak">0</b><small>day streak</small></span>
+      <span class="chip" title="Focused today"><svg><use href="#i-clock"/></svg><b id="chipToday">0m</b><small>today</small></span>
+      <span class="chip" title="Fish in your reef"><svg><use href="#i-fish"/></svg><b id="chipFish">0</b><small>fish</small></span>
+    </div>
+    <nav class="actions" aria-label="Main">
+      <button class="icon-btn" id="btnFeed" title="Feed fish (F)" aria-label="Feed fish"><svg><use href="#i-food"/></svg></button>
+      <button class="icon-btn" id="btnSound" title="Ambient ocean sound (S)" aria-label="Toggle ambient sound" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+      <button class="icon-btn" data-open="insights" title="Insights (I)" aria-label="Open insights"><svg><use href="#i-chart"/></svg></button>
+      <button class="icon-btn" data-open="logbook" title="Logbook (L)" aria-label="Open logbook"><svg><use href="#i-book"/></svg></button>
+      <button class="icon-btn" data-open="fishdex" title="Fishdex (D)" aria-label="Open fishdex"><svg><use href="#i-grid"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="Help &amp; settings (?)" aria-label="Help and settings"><svg><use href="#i-help"/></svg></button>
+    </nav>
+  </header>
+
+  <main class="dock" id="dock">
+    <!-- Idle: set up a session -->
+    <section class="card" id="viewIdle">
+      <p class="eyebrow">New dive</p>
+      <h1 class="title">What are you <em>diving into</em>?</h1>
+      <input id="intent" class="field" maxlength="80" placeholder="e.g. Finish the DP problem set" autocomplete="off" aria-label="What will you focus on?">
+      <div class="row-label">Tag</div>
+      <div class="pills" id="tagSet" role="radiogroup" aria-label="Tag"></div>
+      <div class="row-label">Length <span id="speciesHint" class="species-hint"></span></div>
+      <div class="durs" id="durSet" role="radiogroup" aria-label="Focus length"></div>
+      <button class="btn primary big" id="btnStart"><span>Lay an egg &amp; start</span><kbd>Space</kbd></button>
+      <button class="link" id="btnDemo">⚡ Judging in a hurry? Try a 10-second demo hatch</button>
+    </section>
+
+    <!-- Focus: running -->
+    <section class="card compact" id="viewFocus" hidden>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="52"/>
+          <circle class="bar" id="ringBar" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="ring-center"><div class="clock" id="clock" role="timer" aria-live="off">25:00</div><div class="pct" id="focusPct">0%</div></div>
+      </div>
+      <div class="focus-meta">
+        <p class="eyebrow" id="focusTag">Study</p>
+        <h2 id="focusIntent">Deep focus</h2>
+        <p class="status" id="focusStatus">Your egg is warming up…</p>
+        <div class="btn-row">
+          <button class="btn" id="btnPause">Pause</button>
+          <button class="btn ghost danger" id="btnGiveUp">Release egg</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hatched -->
+    <section class="card hatched" id="viewHatched" hidden>
+      <canvas id="hatchPreview" class="hatch-preview" aria-hidden="true"></canvas>
+      <p class="eyebrow">It hatched!</p>
+      <input id="hatchName" class="name-input" maxlength="40" aria-label="Name your fish">
+      <p class="muted" id="hatchSpecies"></p>
+      <div class="badges" id="hatchBadges"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="btnBreak">Take a break</button>
+        <button class="btn" id="btnAgain">Focus again</button>
+      </div>
+    </section>
+
+    <!-- Break -->
+    <section class="card compact" id="viewBreak" hidden>
+      <div class="breath" aria-hidden="true"><div class="breath-orb" id="breathOrb"></div><span id="breathText">Inhale</span></div>
+      <div class="focus-meta">
+        <p class="eyebrow">Break · <span id="breakClock">05:00</span></p>
+        <h2>Breathe with the bubble.</h2>
+        <p class="status">Look away from the screen. Drop your shoulders. Feed your fish.</p>
+        <div class="btn-row"><button class="btn" id="btnSkipBreak">Skip break</button></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drawer: insights, logbook, fishdex -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Your reef">
+    <div class="drawer-head">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="insights">Insights</button>
+        <button role="tab" data-tab="logbook">Logbook</button>
+        <button role="tab" data-tab="fishdex">Fishdex</button>
+      </div>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <section data-panel="insights" role="tabpanel"></section>
+      <section data-panel="logbook" role="tabpanel" hidden></section>
+      <section data-panel="fishdex" role="tabpanel" hidden></section>
+    </div>
+  </aside>
+
+  <!-- Fish profile -->
+  <div class="fish-card" id="fishCard" hidden role="dialog" aria-label="Fish profile">
+    <button class="icon-btn close" id="btnCloseFish" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    <canvas id="fishCardCanvas" aria-hidden="true"></canvas>
+    <div>
+      <p class="eyebrow" id="fcSpecies"></p>
+      <h3 id="fcName"></h3>
+      <blockquote id="fcIntent"></blockquote>
+      <p class="muted" id="fcMeta"></p>
+      <div class="badges" id="fcBadges"></div>
+    </div>
+  </div>
+
+  <p class="tank-hint" id="tankHint" hidden>Tap the water to feed · tap a fish to meet it</p>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Welcome -->
+  <dialog id="dlgWelcome" class="dialog welcome">
+    <img src="assets/icon.svg" alt="" width="64" height="64" class="welcome-logo">
+    <h2>Grow an ocean<br><em>with your focus.</em></h2>
+    <p class="lede">Tidepool is a focus timer with a heartbeat. Each session you finish hatches a one-of-a-kind fish into your reef.</p>
+    <ol class="steps">
+      <li><b>Name your task &amp; pick a length.</b> Longer dives hatch rarer species, all the way up to the Moon Manta.</li>
+      <li><b>Stay on this tab.</b> Switching away chills your egg. Tidepool counts every escape, honestly.</li>
+      <li><b>Hatch, rest, repeat.</b> Your reef becomes a living diary of real work: streaks, insights, and a Fishdex to complete.</li>
+    </ol>
+    <div class="btn-row">
+      <button class="btn primary" id="btnWelcomeGo">Dive in</button>
+      <button class="btn" id="btnWelcomeDemo">Watch a 10-second hatch</button>
+    </div>
+    <p class="fine">Everything stays on your device. No account and no tracking. It works offline too.</p>
+  </dialog>
+
+  <!-- Help & settings -->
+  <dialog id="dlgHelp" class="dialog">
+    <button class="icon-btn close" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    <h2>Help &amp; settings</h2>
+    <div class="help-grid">
+      <section>
+        <h4>How it works</h4>
+        <ul class="plain">
+          <li>🥚 Starting a session lays an <b>egg</b>. It grows as you focus.</li>
+          <li>🐟 Finish to <b>hatch</b>. The species depends on length: 15m Minnow, 25m Tetra, 45m Angelfish, 60m Koi, 90m Manta.</li>
+          <li>🌊 Leaving the tab for more than a few seconds counts as a <b>ripple</b>. Zero ripples earns a golden halo.</li>
+          <li>🌈 Every hatch has an 8% chance to be an <b>Aurora</b> variant.</li>
+          <li>💨 Giving up <b>releases</b> the egg. It's logged so your follow-through stays honest.</li>
+        </ul>
+        <h4>Shortcuts</h4>
+        <ul class="keys">
+          <li><kbd>Space</kbd> start / pause</li>
+          <li><kbd>F</kbd> feed fish</li>
+          <li><kbd>S</kbd> ambient sound</li>
+          <li><kbd>I</kbd> <kbd>L</kbd> <kbd>D</kbd> insights, logbook, fishdex</li>
+          <li><kbd>Esc</kbd> close panels</li>
+        </ul>
+      </section>
+      <section>
+        <h4>Settings</h4>
+        <label class="toggle"><input type="checkbox" id="setAmbient"><span></span>Ambient ocean &amp; chimes</label>
+        <label class="toggle"><input type="checkbox" id="setSfx"><span></span>Sound effects</label>
+        <label class="toggle"><input type="checkbox" id="setNotify"><span></span>Notify me when an egg hatches</label>
+        <label class="range">Volume <input type="range" id="setVolume" min="0" max="1" step="0.05"></label>
+        <label class="select">Break length
+          <select id="setBreak"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select>
+        </label>
+        <h4>Your data</h4>
+        <p class="muted small">Stored only in this browser. Back it up or move it to another device.</p>
+        <div class="btn-row wrap">
+          <button class="btn tiny" id="btnExport">Export backup</button>
+          <label class="btn tiny" for="fileImport">Import backup</label>
+          <input type="file" id="fileImport" accept="application/json,.json" hidden>
+          <button class="btn tiny ghost danger" id="btnReset">Reset reef</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Tidepool needs JavaScript to grow fish. 🐠</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

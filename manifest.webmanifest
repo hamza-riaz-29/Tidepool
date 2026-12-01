@@ -1,0 +1,13 @@
+{
+  "name": "Tidepool · Grow an ocean with your focus",
+  "short_name": "Tidepool",
+  "description": "A focus timer where every finished session hatches a unique fish.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03101c",
+  "theme_color": "#04121f",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
